@@ -38,9 +38,9 @@ Deploy by the **index digest** of a signed release, never by tag. The per-archit
 
 ```bash
 cosign verify \
-  --certificate-identity-regexp '^https://github.com/meddleware-org/seal-key-server/\.github/workflows/docker-publish\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github.com/meddleware-hq/seal-key-server/\.github/workflows/docker-publish\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  quay.io/meddleware-org/seal-key-server@sha256:<index digest>
+  quay.io/meddleware/seal-key-server@sha256:<index digest>
 ```
 
 The same signature, an SPDX SBOM attestation and a build-provenance attestation are attached on

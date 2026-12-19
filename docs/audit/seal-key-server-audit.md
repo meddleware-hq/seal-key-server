@@ -48,7 +48,7 @@ is not discovered by `apply.sh`. Its weekly rescan was red from 2026-10-26 on a 
 **Images:**
 
 - **0.0.4** (2026-11-06, tag `v0.0.4`): index `sha256:a42cce2b…5982` on quay.io and Docker Hub (consensus 2/3, cosign valid); runtime base `cc-debian13` (F17). The weekly rescan dispatched after the release passed. Entries below are earlier releases.
-- `quay.io/meddleware-org/seal-key-server:0.0.2` and `docker.io/meddleware/seal-key-server:0.0.2` @ the
+- `quay.io/meddleware/seal-key-server:0.0.2` and `docker.io/meddleware/seal-key-server:0.0.2` @ the
   same index `sha256:8609cbbe4adb171f84f95170102061340d8ff02e639fc44faf8f8c71f5497134`, published
   2026-10-08 (tag `v0.0.2`, run 37782631292).
   - amd64 `sha256:2bf5cbe1cab1…`; arm64 `sha256:69123ca77a91…`.
@@ -74,7 +74,7 @@ is not discovered by `apply.sh`. Its weekly rescan was red from 2026-10-26 on a 
 **Deployed by:** not deployed (contingency). The kit is `post-bootstrap/_contingency/seal-key-server/`
 in the infrastructure workspace (read-only review 2026-10-09 — F8). Its overlay pins the image by digest
 from `config/images.yaml` (`0.0.2` @ `sha256:8609cbbe…`); `kubectl kustomize` renders
-`quay.io/meddleware-org/seal-key-server@sha256:8609cbbe…`.
+`quay.io/meddleware/seal-key-server@sha256:8609cbbe…`.
 
 **Build args (none secret):**
 
@@ -110,7 +110,7 @@ from `config/images.yaml` (`0.0.2` @ `sha256:8609cbbe…`); `kubectl kustomize` 
 **Location:** `seal-key-server/docs/audit/seal-key-server-audit.md`. This is a new directory in the
 repo; the file is not yet committed there.
 
-> **Access note:** `meddleware-org/seal-key-server` is public and was cloned read-only. Nothing was
+> **Access note:** `meddleware-hq/seal-key-server` is public and was cloned read-only. Nothing was
 > pushed. The 2026-10-09 pass also read the kit in the infrastructure workspace and the published
 > images on quay.io and Docker Hub.
 
@@ -271,19 +271,19 @@ lines of action pins from the tagged ones). The first pass covered `bea51d9` = `
 | `git ls-remote …/seal 'refs/tags/seal-v0.6.*'`, `gh api repos/MystenLabs/seal/releases/latest` | `seal-v0.6.15` = `d0ab560e…` and is the latest release |
 | `skopeo inspect --raw` / `list-tags` on both registries | `0.0.2` → index `sha256:8609cbbe…5497134` on quay.io and Docker Hub (amd64 `2bf5cbe1…`, arm64 `69123ca7…`, two attestation manifests); tags `0.0`, `0.0.1`, `0.0.2`, `latest`, intermediates for `b0c8751…` and `bea51d9…`; matches `config/images.yaml` and the overlay |
 | `skopeo inspect --config` (amd64) | `User` `65532:65532`; entrypoint `/usr/local/bin/key-server`; labels `io.meddleware.seal.{tag,commit}` correct; `org.opencontainers.image.version` = `v0.0.2` (F15) |
-| Registry OCI referrers on the index digest (both registries), decoded | 3 bundles each: cosign `sign/v1`, SPDX, SLSA v1. Every certificate SAN = `https://github.com/meddleware-org/seal-key-server/.github/workflows/docker-publish.yml@refs/tags/v0.0.2`, issuer `https://token.actions.githubusercontent.com`; each has one Rekor entry; each subject = the index digest. The cosign signature was not re-verified cryptographically by this pass (no `cosign` binary); `verify-digests.sh` (cosign) passed 16/16 on 2026-10-09 |
+| Registry OCI referrers on the index digest (both registries), decoded | 3 bundles each: cosign `sign/v1`, SPDX, SLSA v1. Every certificate SAN = `https://github.com/meddleware-hq/seal-key-server/.github/workflows/docker-publish.yml@refs/tags/v0.0.2`, issuer `https://token.actions.githubusercontent.com`; each has one Rekor entry; each subject = the index digest. The cosign signature was not re-verified cryptographically by this pass (no `cosign` binary); `verify-digests.sh` (cosign) passed 16/16 on 2026-10-09 |
 | Decoded SPDX SBOM | 12 packages, all distroless OS packages (`base-files`, `libc6`, `libssl3`, …) plus the image itself; no Rust crate (F13) |
 | Layer listing of the amd64 image | `/usr/local/bin/{key-server,seal-cli}` and `/usr/share/doc/seal-key-server/{LICENSE-seal,LICENSE-seal-key-server,THIRD_PARTY_LICENSES-key-server.txt,THIRD_PARTY_LICENSES-seal-cli.txt}` (609 KB / 518 KB; 300 Apache-2.0, 91 MIT, … crates listed); `key-server` has no `cargo-auditable` section (F13) |
-| `kubectl kustomize post-bootstrap/_contingency/seal-key-server/overlays/default` | Renders `image: quay.io/meddleware-org/seal-key-server@sha256:8609cbbe…` (F8) |
+| `kubectl kustomize post-bootstrap/_contingency/seal-key-server/overlays/default` | Renders `image: quay.io/meddleware/seal-key-server@sha256:8609cbbe…` (F8) |
 | Building or running the image locally | not run (no local build; the CI smoke test is the evidence, F2) |
 
 **Operator verification (one command per registry):**
 
 ```bash
-cosign verify quay.io/meddleware-org/seal-key-server@sha256:8609cbbe4adb171f84f95170102061340d8ff02e639fc44faf8f8c71f5497134 \
-  --certificate-identity-regexp '^https://github.com/meddleware-org/seal-key-server/\.github/workflows/docker-publish\.yml@refs/tags/v' \
+cosign verify quay.io/meddleware/seal-key-server@sha256:8609cbbe4adb171f84f95170102061340d8ff02e639fc44faf8f8c71f5497134 \
+  --certificate-identity-regexp '^https://github.com/meddleware-hq/seal-key-server/\.github/workflows/docker-publish\.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-gh attestation verify oci://quay.io/meddleware-org/seal-key-server@sha256:8609cbbe… -R meddleware-org/seal-key-server
+gh attestation verify oci://quay.io/meddleware/seal-key-server@sha256:8609cbbe… -R meddleware-hq/seal-key-server
 ```
 
 Repeat both for `docker.io/meddleware/seal-key-server`. `SECURITY.md` carries the `cosign verify`
@@ -585,7 +585,7 @@ its search depth).
 | 2 | Seed custody | `deployment.yaml`: `MASTER_KEY` from `secretKeyRef` `seal-key-server-seed`; the Secret is not in `kustomization.yaml`; `secret.template.yaml` is a template only; runbook steps 1, 2, 5 (generate on the node with podman, back up offline and via SOPS, apply with `sops -d … \| kubectl apply -f -`). No RBAC manifest denies `get` on the Secret to non-operators, and the multisig custody of the backup is the operator's process (`SECRETS.md`, platform). | partial: no seed exists; RBAC and backup custody are activation-time and platform items |
 | 3 | Pod security | `runAsNonRoot`, `runAsUser/Group: 65532`, `seccompProfile: RuntimeDefault`, `automountServiceAccountToken: false`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]`, one replica. | holds |
 | 4 | Exposure | `ingress.yaml`: only the `/v1/` prefix is routed to port 80 → 2024 (so `/health` and the metrics port are not public); per-IP limit 5r/s, burst 20, reject 429, body 64k; TLS via cert-manager `selfsigned-ca` behind the Cloudflare tunnel. `networkpolicy.yaml`: default-deny ingress; allows `nginx-ingress` → 2024 and `monitoring` → 9184. **Egress is left open** ("the server reads the Sui full node over HTTPS"), not restricted to the full node. `/v1/debug/committee_partial_pk` falls under `/v1/`; upstream answers 400 outside committee mode (checked in `server.rs` at `seal-v0.6.15`). | holds except egress (open by design; ACCEPTED for a contingency kit, tighten at activation) |
-| 5 | Deploy by digest | `overlays/default/kustomization.yaml` pins `sha256:8609cbbe…` (stamped by `sync-manifests.sh` from `config/images.yaml`); the rendered image is `quay.io/meddleware-org/seal-key-server@sha256:8609cbbe…`. `base/deployment.yaml` still names the tag `0.0.1`; the overlay's digest overrides it (cosmetic). Admission verification: sigstore policy-controller is warn-mode on `apps` and `registry`, not on `blockchain`. | holds for the pin; admission not covered |
+| 5 | Deploy by digest | `overlays/default/kustomization.yaml` pins `sha256:8609cbbe…` (stamped by `sync-manifests.sh` from `config/images.yaml`); the rendered image is `quay.io/meddleware/seal-key-server@sha256:8609cbbe…`. `base/deployment.yaml` still names the tag `0.0.1`; the overlay's digest overrides it (cosmetic). Admission verification: sigstore policy-controller is warn-mode on `apps` and `registry`, not on `blockchain`. | holds for the pin; admission not covered |
 | 6 | On-chain registration | Runbook step 3 registers the derived public key with `key_server::create_and_transfer_v2_independent_server` (mainnet Seal package `0x931739…` per the Seal docs, as the kit states; not re-verified here) and records the object id; step 7 updates `VITE_SEAL_SERVER_OBJECT_IDS_MAINNET`. | procedure present; executed only at activation |
 | 7 | Custodial disclosure | Runbook step 7: threshold 2 while an independent server remains; `VITE_SEAL_KEY_CUSTODY_MAINNET=operator` only when this server alone meets the threshold. ADR-0002 states the same. | holds as a decision (OQ2) |
 | 8 | Probes and limits | `/health` readiness and liveness probes; requests 50m / 64Mi, limits 1 CPU / 512Mi. `/health` comes from upstream's `get_mysten_service` helper (a liveness answer; not routed publicly). | holds |
@@ -892,7 +892,7 @@ The image stores and logs nothing about a person and is not deployed; the upstre
 | Registry | Index digest | Signature | SBOM attestation | Provenance | Verified |
 | --- | --- | --- | --- | --- | --- |
 | docker.io/meddleware/seal-key-server | `sha256:8609cbbe…5497134` (0.0.2) | cosign (`sign/v1`) | SPDX (`spdx.dev/Document`; 12 OS packages — F13) | SLSA v1 | yes: referrers decoded 2026-10-09, SAN = `docker-publish.yml@refs/tags/v0.0.2`, one Rekor entry each |
-| quay.io/meddleware-org/seal-key-server | `sha256:8609cbbe…5497134` (same index) | cosign (`sign/v1`) | SPDX | SLSA v1 | yes: same check 2026-10-09; `verify-digests.sh` (cosign) 16/16 valid |
+| quay.io/meddleware/seal-key-server | `sha256:8609cbbe…5497134` (same index) | cosign (`sign/v1`) | SPDX | SLSA v1 | yes: same check 2026-10-09; `verify-digests.sh` (cosign) 16/16 valid |
 | both (superseded 0.0.1) | `sha256:e884712d…7465` | cosign | SPDX | SLSA v1 | Docker Hub decoded 2026-10-03 (SAN not checked then) |
 
 ### B.SEAL-1 Committee readiness (contingency)

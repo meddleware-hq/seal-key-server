@@ -31,7 +31,7 @@ jobs:
         # The step id the scans read the tag from.
         id: newest
         env:
-          REPO: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware-org' }}/${{ env.IMAGE }}
+          REPO: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware' }}/${{ env.IMAGE }}
         run: |
           command -v skopeo > /dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends skopeo; }
           tag="$(skopeo list-tags "docker://${REPO}" | jq -r '.Tags[]' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
@@ -46,7 +46,7 @@ jobs:
       - name: Trivy image scan of the OS packages (fail on fixable CRITICAL/HIGH)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware-org' }}/${{ env.IMAGE }}:${{ steps.newest.outputs.tag }}
+          image-ref: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware' }}/${{ env.IMAGE }}:${{ steps.newest.outputs.tag }}
           vuln-type: os
           severity: CRITICAL,HIGH
           exit-code: "1"
@@ -58,7 +58,7 @@ jobs:
       - name: Trivy image scan of the crates (fixable CRITICAL/HIGH; report only)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware-org' }}/${{ env.IMAGE }}:${{ steps.newest.outputs.tag }}
+          image-ref: quay.io/${{ vars.QUAY_NAMESPACE || 'meddleware' }}/${{ env.IMAGE }}:${{ steps.newest.outputs.tag }}
           vuln-type: library
           severity: CRITICAL,HIGH
           exit-code: "0"

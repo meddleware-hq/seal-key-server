@@ -38,7 +38,7 @@ when MystenLabs/seal publishes a newer release than the Dockerfile pins.
 
 Push a `v*` tag equal to `VERSION`. The `Publish (Docker)` workflow runs the CI checks, builds amd64 and
 arm64 on native runners **without registry credentials** (each build exports an OCI archive), pushes the
-archives in a short job that holds the credentials, scans the result, merges them into one manifest on `quay.io/meddleware-org/seal-key-server` and
+archives in a short job that holds the credentials, scans the result, merges them into one manifest on `quay.io/meddleware/seal-key-server` and
 `docker.io/meddleware/seal-key-server`, signs it with keyless cosign, and attaches an SPDX SBOM and
 build provenance.
 
