@@ -47,9 +47,9 @@ command. Releases carry exact version tags only (`0.0.4`; no `latest`, no `0.0`:
 nothing the digest does not). The `<commit>-amd64` / `<commit>-arm64` tags are build intermediates. The `latest`
 and `0.0` tags that releases up to 0.0.2 pushed stay on the registries unchanged and are never moved again.
 
-Repository configuration: secrets `QUAY_USERNAME`, `QUAY_TOKEN`, `DOCKERHUB_USERNAME`,
-`DOCKERHUB_TOKEN`; variables `QUAY_NAMESPACE`, `DOCKERHUB_NAMESPACE` (defaults `meddleware-org`,
-`meddleware`).
+Repository configuration: secret `QUAY_TOKEN`; variable `QUAY_USERNAME`. The organisation supplies the
+secret `DOCKERHUB_TOKEN` and the variables `DOCKERHUB_USERNAME`, `QUAY_NAMESPACE` and `DOCKERHUB_NAMESPACE`
+(the workflow defaults for both namespaces are `meddleware`).
 
 To follow a new upstream release: update `SEAL_TAG` and `SEAL_COMMIT` in the Dockerfile (and the Rust
 image if the release's `rust-toolchain.toml` changed), bump `VERSION`, tag.
