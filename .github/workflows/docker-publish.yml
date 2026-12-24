@@ -1,7 +1,7 @@
 name: Publish (Docker)
 # Release pipeline for the contingency seal-key-server image (workspace ADR-0002). Fires on v* tags.
 #   - Upstream MystenLabs/seal pinned by release tag + commit (Dockerfile ARGs)
-#   - The same checks as CI on the tagged commit (workflow_call), then a Trivy scan of the image before signing
+#   - The CI result of the tagged commit (read by verify; ci runs the workflow only when there is none), then a Trivy scan of the image before signing
 #   - Native amd64 and arm64 builds, run WITHOUT registry credentials (OCI archives), pushed by a short
 #     job that holds them, then merged into one multi-arch manifest
 #   - Exact version tags only (no `latest`, no `{major}.{minor}`); deploy by the signed index digest
@@ -42,16 +42,33 @@ jobs:
             exit 1
           fi
 
-  # The release runs exactly what CI runs (lint, licences, image scan, smoke test) on the tagged commit.
+  # A release needs a CI result for exactly this commit, and it reads it instead of running the checks again: the commit must be on main and `ci.yml` must
+  # have a successful run on it (require-green-ci.yml in the web-foundation repository explains). It reports instead of failing, so the job below can run the checks when
+  # there is no such run.
   verify:
-    name: Verify (CI checks)
+    name: Verify (CI is green on this commit)
+    permissions:
+      actions: read
+      contents: read
+    uses: meddleware-hq/web-foundation/.github/workflows/require-green-ci.yml@1592ba8e7f2c9a7a91f32931e57e829907c3e809 # a commit of meddleware-hq/web-foundation
+    with:
+      workflow: ci.yml
+      require: false
+
+  # Runs the whole CI only when the read above found no green run for this commit (a path filter skipped it, or the run was deleted): a tag is never released unchecked.
+  ci:
+    name: CI (no green run found)
+    needs: verify
+    if: ${{ needs.verify.outputs.green != 'true' }}
     uses: ./.github/workflows/ci.yml
 
   # The builds compile hundreds of third-party crates, so they hold no registry credentials: each exports
   # an OCI archive, and a separate short job (publish-arch) logs in only to push it.
   build:
     name: Build ${{ matrix.arch }}
-    needs: [version, verify]
+    needs: [verify, ci, version]
+    # Runs when the read or the fallback proved the commit green; a failure or a cancellation anywhere else still stops it.
+    if: ${{ !cancelled() && !failure() && (needs.verify.outputs.green == 'true' || needs.ci.result == 'success') }}
     strategy:
       matrix:
         # One build per architecture, each on a native runner.
@@ -100,6 +117,8 @@ jobs:
     name: Push ${{ matrix.arch }} (quay.io + Docker Hub)
     # Wait for both architecture builds.
     needs: build
+    # Runs when nothing before it failed; the skipped CI fallback above it must not skip this job.
+    if: ${{ !cancelled() && !failure() }}
     strategy:
       matrix:
         arch: [amd64, arm64]
@@ -149,6 +168,8 @@ jobs:
     name: Merge + sign (quay.io + Docker Hub)
     # Wait for both architecture images to be pushed.
     needs: publish-arch
+    # Runs when nothing before it failed; the skipped CI fallback above it must not skip this job.
+    if: ${{ !cancelled() && !failure() }}
     # Each job runs on a fresh runner, so this one logs in again below.
     runs-on: ubuntu-latest
     permissions:

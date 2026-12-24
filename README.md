@@ -30,8 +30,8 @@ custodial (its operator could decrypt what it serves), so sealed-storage-ui then
 `CI` runs on every push and pull request: hadolint, actionlint, a Trivy configuration scan,
 and an amd64 build (not pushed; its notices stage generates the third-party licence texts and fails on an unaccepted licence) that is scanned with Trivy (fixable
 CRITICAL/HIGH fail) and smoke-tested by `scripts/smoke.sh` (non-root user, `seal-cli` starts,
-`key-server` refuses to start without configuration, licence files present). The binaries are built with `cargo auditable`, so Trivy and the SBOM list the crates compiled in; CI fails if fewer than 100 are visible, and crate advisories are reported (not yet gating; see the audit, OQ5). The release runs the same
-workflow on the tagged commit. A weekly workflow rescans the newest published release image (the highest exact version tag) and opens an issue
+`key-server` refuses to start without configuration, licence files present). The binaries are built with `cargo auditable`, so Trivy and the SBOM list the crates compiled in; CI fails if fewer than 100 are visible, and crate advisories are reported (not yet gating; see the audit, OQ5). The release reads the green run of the same
+workflow on the tagged commit (and runs it only when there is none). A weekly workflow rescans the newest published release image (the highest exact version tag) and opens an issue
 when MystenLabs/seal publishes a newer release than the Dockerfile pins.
 
 ## Releases

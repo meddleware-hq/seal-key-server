@@ -7,6 +7,10 @@ Reconstructed from the git history on 2026-11-26 (this file did not exist before
 
 ## [Unreleased]
 
+### Changed
+
+- CI: a release reads the green CI result instead of running CI again.
+
 ## [0.0.7] - 2026-12-19
 
 ### Changed
