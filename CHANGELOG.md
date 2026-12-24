@@ -9,6 +9,7 @@ Reconstructed from the git history on 2026-11-26 (this file did not exist before
 
 ### Changed
 
+- CI: the green-CI read is pinned to the web-foundation commit that refuses a tag on a commit that is not on main, even when the CI fallback would pass (workspace FU-0361).
 - CI: a release reads the green CI result instead of running CI again.
 
 ## [0.0.7] - 2026-12-19
