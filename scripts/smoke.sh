@@ -36,7 +36,7 @@ fi
 # Copy the licence texts out of a created (not started) container: the image has no shell to list them with.
 tmp="$(mktemp -d)"
 cid="$(docker create "$image")"
-trap 'docker rm -f "$cid" > /dev/null; rm -rf "$tmp"' EXIT
+trap 'docker rm -fv "$cid" > /dev/null; rm -rf "$tmp"' EXIT
 for f in LICENSE-seal LICENSE-seal-key-server THIRD_PARTY_LICENSES-key-server.txt THIRD_PARTY_LICENSES-seal-cli.txt; do
   docker cp "${cid}:/usr/share/doc/seal-key-server/${f}" "${tmp}/${f}"
   if [ ! -s "${tmp}/${f}" ]; then
